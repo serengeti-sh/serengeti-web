@@ -1,6 +1,7 @@
 "use client";
 
 import { Menu } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   Avatar,
   AvatarFallback,
@@ -15,14 +16,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useAuthStore } from "@/shared/stores/auth-store";
 import { useSidebarStore } from "@/shared/stores/sidebar-store";
 
 interface HeaderProps {
   title?: string;
 }
 
+function getInitials(email: string): string {
+  return email.charAt(0).toUpperCase();
+}
+
 export function Header({ title = "Dashboard" }: HeaderProps) {
+  const router = useRouter();
   const { setOpen } = useSidebarStore();
+  const { user, logout } = useAuthStore();
+
+  const handleLogout = () => {
+    logout();
+    router.push("/login");
+  };
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background px-4">
@@ -44,9 +57,13 @@ export function Header({ title = "Dashboard" }: HeaderProps) {
             <Button variant="ghost" className="gap-2">
               <Avatar className="size-7">
                 <AvatarImage src="/avatar.png" alt="User" />
-                <AvatarFallback>JD</AvatarFallback>
+                <AvatarFallback>
+                  {user?.email ? getInitials(user.email) : "U"}
+                </AvatarFallback>
               </Avatar>
-              <span className="hidden sm:inline-block">John Doe</span>
+              <span className="hidden sm:inline-block">
+                {user?.email || "User"}
+              </span>
             </Button>
           }
         />
@@ -56,7 +73,9 @@ export function Header({ title = "Dashboard" }: HeaderProps) {
           <DropdownMenuItem>Profile</DropdownMenuItem>
           <DropdownMenuItem>Settings</DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem variant="destructive">Log out</DropdownMenuItem>
+          <DropdownMenuItem variant="destructive" onClick={handleLogout}>
+            Log out
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
